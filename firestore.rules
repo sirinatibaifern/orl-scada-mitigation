@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function approved() { return signedIn() && exists(/databases/$(database)/documents/allowedUsers/$(request.auth.uid)); }
+    function admin() { return approved() && get(/databases/$(database)/documents/allowedUsers/$(request.auth.uid)).data.role == 'admin'; }
+    function canEdit() { return approved() && get(/databases/$(database)/documents/allowedUsers/$(request.auth.uid)).data.role != 'viewer'; }
+    match /allowedUsers/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow create, update, delete: if admin();
+    }
+    match /shared/{docId} {
+      allow read: if approved();
+      allow create, update: if canEdit() && docId == 'current';
+      allow delete: if admin();
+    }
+    match /auditLog/{logId} {
+      allow read: if admin();
+      allow create: if approved();
+      allow update, delete: if false;
+    }
+  }
+}
