@@ -122,15 +122,12 @@
 <style>
 #cloudBar{background:#eaf4fb;border-bottom:1px solid #b8d5eb;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}
 #cloudState{font-weight:700}#cloudUser{color:#334155}#cloudBar button{height:29px}
-#cloudGate{position:fixed;inset:0;z-index:10000;background:rgba(10,28,44,.88);display:flex;align-items:center;justify-content:center;padding:18px}
-#cloudGate .gatebox{width:min(460px,100%);background:#fff;border-radius:12px;padding:24px;box-shadow:0 20px 70px #0005}
-#cloudGate h2{margin:0 0 8px;color:#102f4b;font-size:21px}#cloudGate p{font-size:13px;line-height:1.55;color:#475569}
-#cloudGate button{height:40px;padding:0 16px}#gateMessage{font-size:12px;color:#b42318;white-space:pre-wrap;margin-top:10px}
-#memberUid{font-family:monospace;word-break:break-all;background:#f1f5f9;padding:6px;border-radius:4px;display:none}
+body.public-view .actual-panel,body.public-view .status,body.public-view #loadStatus,body.public-view #statusFile,body.public-view #reset{display:none!important}
+body.public-view .activity{pointer-events:none;cursor:default}
+body.public-view #cloudState{color:#075985}
 </style>
 </head><body>
-<div id="cloudGate"><div class="gatebox"><h2>ORL SCADA Mitigation Tracker</h2><p>Online Shared Dashboard — กรุณาเข้าสู่ระบบด้วย Google Account ที่ได้รับอนุญาตเท่านั้น</p><button id="googleLogin" class="primary">Sign in with Google</button><div id="gateMessage"></div><p id="memberUid"></p></div></div>
-<div id="cloudBar"><strong>ONLINE SHARED MODE</strong><span id="cloudState">Connecting…</span><span id="cloudUser"></span><button id="syncNow" type="button">Sync now</button><button id="googleLogout" type="button">Sign out</button></div>
+<div id="cloudBar"><strong>ONLINE SHARED MODE</strong><span id="cloudState">Connecting…</span><span id="cloudUser"></span><button id="googleLogin" type="button" class="primary">Sign in (Editors)</button><button id="syncNow" type="button" style="display:none">Sync now</button><button id="googleLogout" type="button" style="display:none">Sign out</button></div>
 
 <header><div><h1>ORL SCADA Mitigation Plan for SAT &amp; SIT PSY I/O</h1><div class="sub">Baseline: 12 Nov 2026 | Week alignment checked against reference image</div></div><div class="tools"><label class="field">Current date<input id="date" type="date"></label><label class="field">Location<select id="filter"><option value="">All</option></select></label><button class="primary" id="saveStatus">Save Status File</button><button id="loadStatus">Load Status File</button><input id="statusFile" type="file" accept="application/json,.json" hidden><button id="exportPdf">Export PDF Auto Color (A3)</button><button id="exportImage">Export Image</button><button id="deliveryComparison">Delivery Comparison</button><button id="exportExcel">Export Excel</button><button id="reset">Reset</button></div></header>
 <div class="actual-panel"><label>Location<select id="actualLocation"></select></label><label>Actual received date<input id="actualReceivedDate" type="date"></label><button type="button" class="primary" id="setActualReceived">Add / Update</button><button type="button" id="clearActualReceived">Clear Enhanced</button><label>Patch actual received date<input id="patchActualReceivedDate" type="date"></label><button type="button" class="primary" id="setPatchActualReceived">Add / Update Patch</button><button type="button" id="clearPatchActualReceived">Clear Patch</button><label>Topology actual received date<input id="topologyActualReceivedDate" type="date"></label><button type="button" class="primary" id="setTopologyActualReceived">Add / Update Topology</button><button type="button" id="clearTopologyActualReceived">Clear Topology</button><span class="actual-note"><i class="diamond actual"></i> Enhanced actual received &nbsp; <i class="diamond actual-patch"></i> Patch actual received &nbsp; <i class="diamond actual-topology"></i> Topology actual received</span></div><div id="pdfRepeatHeader" class="pdf-repeat-header"></div><div id="pdfPages" class="pdf-pages"></div><div class="export-title"><strong>ORL SCADA Mitigation Plan for SAT &amp; SIT PSY I/O Progress</strong><span>Baseline: 12 Nov 2026</span></div><div id="scheduleStatus" class="schedule-status overall-only"><div class="status-card total" id="overallStatusCard"><strong>Overall Schedule Status</strong><span class="status-value" id="scheduleOverall">ON TIME</span><small id="scheduleAsOf">As of current date</small><small id="scheduleReason">All activities due as of today are 100% complete.</small></div></div><div id="exportLegend" class="export-legend" aria-label="Legend"><span><i class="symbol plan enh-plan"></i>Enhanced Plan</span><span><i class="symbol actual-symbol enh-actual"></i>Enhanced Actual Received</span><span><i class="symbol plan patch-plan"></i>Patch Plan</span><span><i class="symbol actual-symbol patch-actual"></i>Patch Actual Received</span><span><i class="symbol plan topo-plan"></i>Topology Plan</span><span><i class="symbol actual-symbol topo-actual"></i>Topology Actual Received</span><span><i class="symbol current-line"></i>Current Date</span><span><i class="symbol progress-fill"></i>Activity Progress</span></div><div class="summary"><span class="pill" id="overall">Overall: 0%</span><span class="pill" id="done">Completed: 0</span><span class="status">Set progress: <button data-p="0">0%</button> <button data-p="25">25%</button> <button data-p="50">50%</button> <button data-p="75">75%</button> <button data-p="100">Done</button></span><div class="legend"><span><i class="diamond red"></i>PSY GUI &amp; DB revised delivery date (Enhanced version)</span><span><i class="diamond actual"></i>Actual received date (Enhanced version)</span><span><i class="diamond actual-patch"></i>Actual received: PSY GUI &amp; DB patch delivery date</span><span><i class="diamond topology-plan"></i>SCADA Delivery Topology to Site plan</span><span><i class="diamond actual-topology"></i>Actual received: SCADA Delivery Topology to Site</span><span><i class="diamond blue"></i>PSY GUI &amp; DB patch delivery date</span><span>│ Red line: current date</span></div></div>
@@ -167,29 +164,52 @@ function formatPlanDate(v){if(!v)return'-';const d=new Date(v+'T12:00:00');retur
   appId:"1:556988373109:web:7b2be0a0a8674c2d2e403c",
   measurementId:"G-4Z0RJF0QWY"
  };
- const gate=document.getElementById('cloudGate'),msg=document.getElementById('gateMessage'),uidBox=document.getElementById('memberUid'),state=document.getElementById('cloudState');
+ const state=document.getElementById('cloudState');
  const login=document.getElementById('googleLogin');
+ const sync=document.getElementById('syncNow');
+ const logout=document.getElementById('googleLogout');
+ const userLabel=document.getElementById('cloudUser');
  const missing=Object.values(firebaseConfig).some(v=>String(v).includes('PASTE_'));
- if(missing){msg.textContent='ยังไม่ได้ตั้งค่า Firebase\nกรุณาทำตามคู่มือ SETUP_TH ก่อนเปิดใช้งานจริง';state.textContent='Setup required';return;}
+ if(missing){state.textContent='Firebase setup required';return;}
  firebase.initializeApp(firebaseConfig);
  const auth=firebase.auth(),db=firebase.firestore();window.__orlDb=db;
  const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
- login.onclick=async()=>{msg.textContent='';try{await auth.signInWithPopup(provider)}catch(e){msg.textContent=e.message}};
- document.getElementById('googleLogout').onclick=()=>auth.signOut();
- document.getElementById('syncNow').onclick=()=>window.pushCloudNow?window.pushCloudNow():state.textContent='กำลังตรวจสอบสิทธิ์…';
+ let stopShared=null;
+ function setRole(role,user){
+   const canEdit=role==='admin'||role==='editor';
+   document.body.classList.toggle('public-view',!canEdit);
+   window.__orlUser=user?{uid:user.uid,email:user.email||'',role}:null;
+   window.setOrlCloudReady(canEdit);
+   sync.style.display=canEdit?'':'none';
+   login.style.display=user?'none':'';
+   logout.style.display=user?'':'none';
+   userLabel.textContent=user?(user.email||'Signed in'):(role==='viewer'?'Public viewer':'');
+ }
+ function watchPublicData(){
+   if(stopShared){stopShared();stopShared=null;}
+   state.textContent='Loading public dashboard…';
+   stopShared=db.collection('shared').doc('current').onSnapshot(snap=>{
+     if(snap.exists){const data=snap.data();window.applyOrlCloudState(data);window.setOrlLastCloudState(data);state.textContent='Live • '+(data.updatedBy||'Shared dashboard');}
+     else state.textContent='No shared data published yet';
+   },err=>{state.textContent='Read error: '+err.message;console.error(err);});
+ }
+ login.onclick=async()=>{state.textContent='Opening Google Sign-In…';try{await auth.signInWithPopup(provider)}catch(e){state.textContent='Sign-in error: '+e.message}};
+ logout.onclick=()=>auth.signOut();
+ sync.onclick=()=>window.pushCloudNow?window.pushCloudNow():state.textContent='Sync is not ready';
  auth.onAuthStateChanged(async user=>{
-  if(!user){window.__orlUser=null;window.__orlCloudReady=false;window.setOrlCloudReady(false);gate.style.display='flex';uidBox.style.display='none';document.getElementById('cloudUser').textContent='';state.textContent='Signed out';return;}
-  window.__orlUser={uid:user.uid,email:user.email};document.getElementById('cloudUser').textContent=user.email||'';uidBox.textContent='Your Google UID: '+user.uid;uidBox.style.display='block';state.textContent='Checking access…';
-  try{
-   const access=await db.collection('allowedUsers').doc(user.uid).get();
-   if(!access.exists){window.__orlCloudReady=false;gate.style.display='flex';msg.textContent='บัญชีนี้ยังไม่ได้รับอนุญาต\nโปรดคัดลอก Google UID ด้านล่าง แล้วให้ Admin เพิ่มสิทธิ์ใน Firestore > allowedUsers จากนั้น Refresh หน้านี้\n'+user.email;return;}
-   gate.style.display='none';window.__orlCloudReady=true;window.setOrlCloudReady(true);window.__orlUser={uid:user.uid,email:user.email,role:access.data().role||'editor'};
-   state.textContent='Loading shared data…';
-   db.collection('shared').doc('current').onSnapshot(snap=>{
-    if(snap.exists){const p=snap.data();window.applyOrlCloudState(p);window.setOrlLastCloudState(p);state.textContent='Live • '+(p.updatedBy||'team');}
-    else {state.textContent='Initialising shared data…';window.pushCloudNow();}
-   },e=>{state.textContent='Read error: '+e.message});
-  }catch(e){gate.style.display='flex';msg.textContent='Access check failed: '+e.message;state.textContent='Access error';}
+   if(stopShared){stopShared();stopShared=null;}
+   if(!user){setRole('viewer',null);watchPublicData();return;}
+   userLabel.textContent=user.email||'';state.textContent='Checking editor access…';
+   try{
+     const access=await db.collection('allowedUsers').doc(user.uid).get();
+     const role=access.exists?(access.data().role||'viewer'):'viewer';
+     setRole(role,user);
+     watchPublicData();
+     if(!access.exists)state.textContent='Public view • account not on editor list';
+     else if(role==='viewer')state.textContent='Public view • read-only';
+   }catch(e){
+     setRole('viewer',user);watchPublicData();state.textContent='Public view • access check unavailable';console.error(e);
+   }
  });
 })();
 </script></body></html>
